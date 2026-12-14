@@ -3,6 +3,7 @@
 namespace App\Orchid\Layouts\Tournament;
 
 use App\Models\Organization;
+use App\Models\Tournament;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Field;
@@ -50,6 +51,12 @@ class TournamentEditLayout extends Rows
                     'beach' => 'Пляжный (до 3 партий)',
                 ])
                 ->required(),
+
+            Select::make('tournament.gender')
+                ->title('Пол турнира')
+                ->options(Tournament::GENDERS)
+                ->empty('Не указан')
+                ->help('Используется для визуального разделения игр женских и мужских турниров'),
 
             TextArea::make('tournament.description')
                 ->title('Описание')

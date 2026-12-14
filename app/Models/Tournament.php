@@ -23,6 +23,7 @@ class Tournament extends Model
         'organization_id',
         'name',
         'volleyball_type',
+        'gender',
         'description',
         'start_date',
         'end_date',
@@ -58,6 +59,11 @@ class Tournament extends Model
         'planned' => 'Запланирован',
         'ongoing' => 'В процессе',
         'completed' => 'Завершен'
+    ];
+
+    public const GENDERS = [
+        'male' => 'Мужской',
+        'female' => 'Женский',
     ];
 
     protected $allowedFilters = [

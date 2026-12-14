@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Game;
 use App\Models\Broadcast;
 use App\Models\Tournament;
 use App\Models\User;
@@ -32,66 +31,6 @@ class HomeController extends Controller
                     'location' => $tournament->location ?? 'Не указано',
                     'date' => $tournament->start_date ? $tournament->start_date->format('d.m.Y') : 'Дата не указана',
                     'prize' => 'Не указан',
-                ];
-            });
-
-        // Ближайшие матчи
-        $upcomingMatches = Game::with([
-            'homeApplication.team',
-            'awayApplication.team',
-            'stage.tournament',
-            'venue',
-            'broadcasts',
-        ])
-            ->where('scheduled_time', '>=', now())
-            ->whereNotNull('scheduled_time')
-            ->orderBy('scheduled_time')
-            ->limit(10)
-            ->get()
-            ->map(function($game) {
-                return [
-                    'team1_name' => $game->homeApplication->team->name ?? 'TBA',
-                    'team2_name' => $game->awayApplication->team->name ?? 'TBA',
-                    'date' => $game->scheduled_time->format('d.m.Y'),
-                    'time' => $game->scheduled_time->format('H:i'),
-                    'location' => $game->venue ? ($game->venue->name . ($game->venue->address ? ', ' . $game->venue->address : '')) : 'Не указано',
-                    'tournament' => $game->stage->tournament->name ?? 'Турнир',
-                    'broadcast' => $game->broadcasts->firstWhere('status', 'live') ?? $game->broadcasts->firstWhere('status', 'scheduled'),
-                ];
-            });
-
-        // Прошедшие матчи
-        $pastMatches = Game::with([
-            'homeApplication.team',
-            'awayApplication.team',
-            'stage.tournament',
-            'sets',
-            'venue'
-        ])
-            ->where('scheduled_time', '<', now())
-            ->where('status', 'completed')
-            ->whereNotNull('home_score')
-            ->whereNotNull('away_score')
-            ->orderBy('scheduled_time', 'desc')
-            ->limit(10)
-            ->get()
-            ->map(function($game) {
-                $winner = $game->home_score > $game->away_score ? 'team1' : 'team2';
-
-                $setsString = $game->sets->map(function($set) {
-                    return $set->home_score . ':' . $set->away_score;
-                })->implode(', ');
-
-                return [
-                    'team1_name' => $game->homeApplication->team->name ?? 'TBA',
-                    'team2_name' => $game->awayApplication->team->name ?? 'TBA',
-                    'score' => $game->home_score . ':' . $game->away_score,
-                    'date' => $game->scheduled_time->format('d.m.Y'),
-                    'time' => $game->scheduled_time->format('H:i'),
-                    'sets' => $setsString ? 'Сеты: ' . $setsString : 'Сеты не указаны',
-                    'winner' => $winner,
-                    'location' => $game->venue ? ($game->venue->name . ($game->venue->address ? ', ' . $game->venue->address : '')) : 'Не указано',
-                    'tournament' => $game->stage->tournament->name ?? 'Турнир',
                 ];
             });
 
@@ -176,8 +115,6 @@ class HomeController extends Controller
 
         return view('home-page', compact(
             'featuredTournaments',
-            'upcomingMatches',
-            'pastMatches',
             'topTeams',
             'birthdayUsers',
             'liveBroadcasts'
